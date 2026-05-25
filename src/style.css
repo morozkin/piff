@@ -54,6 +54,12 @@ button {
   background: #fff;
 }
 
+.appShell.isAligning {
+  /* Keep the editor viewport the same height as normal comparison mode.
+     The taller alignment panel overflows upward and covers the viewport. */
+  grid-template-rows: minmax(0, 1fr) 58px;
+}
+
 .mainArea {
   min-height: 0;
   overflow: hidden;
@@ -212,7 +218,8 @@ button {
 
 .panel img,
 .baseImage,
-.revealImage {
+.revealImage,
+.alignmentLayer img {
   display: block;
   width: 100%;
   height: 100%;
@@ -224,9 +231,15 @@ button {
   -webkit-user-drag: none;
 }
 
-.panel img {
+.panel img,
+.alignmentLayer img {
   position: absolute;
   inset: 0;
+}
+
+.alignedImage {
+  transform: translate(var(--align-pan-x, 0%), var(--align-pan-y, 0%)) scale(var(--align-zoom, 1));
+  transform-origin: center center;
 }
 
 .badge {
@@ -260,13 +273,15 @@ button {
   cursor: ns-resize;
 }
 
-.sliderComparison:focus-visible {
+.sliderComparison:focus-visible,
+.alignmentEditor:focus-visible {
   box-shadow: 0 0 0 3px rgb(0 122 255 / 40%), 0 8px 24px rgb(0 0 0 / 6%);
 }
 
 .baseLayer,
 .baseImage,
 .revealLayer,
+.revealCropLayer,
 .revealImage,
 .afterBadgeLayer,
 .divider {
@@ -278,10 +293,20 @@ button {
   z-index: 1;
 }
 
+.baseLayer,
+.revealCropLayer,
+.alignmentLayer {
+  clip-path: inset(var(--crop-top, 0px) var(--crop-right, 0px) var(--crop-bottom, 0px) var(--crop-left, 0px));
+}
+
 .revealLayer {
   overflow: hidden;
   z-index: 2;
   pointer-events: none;
+}
+
+.revealCropLayer {
+  overflow: hidden;
 }
 
 .afterBadgeLayer {
@@ -375,10 +400,141 @@ button {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
+.alignmentEditor {
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.alignmentEditor:active {
+  cursor: grabbing;
+}
+
+.alignmentLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.referenceLayer {
+  z-index: 1;
+}
+
+.activeLayer {
+  z-index: 2;
+}
+
+.alignmentBadges {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.alignmentBadge {
+  position: static;
+}
+
+.alignmentPanel {
+  z-index: 10;
+  align-self: end;
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--border);
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 8%);
+  backdrop-filter: blur(12px);
+}
+
+.alignmentPanelRow {
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  gap: 8px;
+}
+
+.alignmentPanelTopRow {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+}
+
+.alignmentControlRow {
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+}
+
+.alignmentTargetGroup {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.alignmentTargetButton {
+  min-height: 36px;
+  min-width: 86px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #111;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.alignmentTargetButton.isActive {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.alignmentDoneButton,
+.alignmentResetButton {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.alignmentResetButton {
+  border-color: var(--border);
+  background: #fff;
+  color: #111;
+}
+
+.alignmentControlLabel,
+.alignmentValue {
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.alignmentValue {
+  min-width: 3.7em;
+  text-align: right;
+  color: var(--muted);
+}
+
+.alignmentRange {
+  min-width: 0;
+  width: 100%;
+  accent-color: #111;
+}
+
 .toolbar {
   min-height: 58px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
   padding: 7px 8px 8px;
@@ -394,8 +550,14 @@ button {
   align-items: center;
 }
 
-.modeSlot {
+.modeSlot,
+.alignSlot {
   justify-content: flex-start;
+}
+
+.alignButton {
+  border-color: var(--border);
+  background: #fff;
 }
 
 .sliderControlsSlot {
@@ -460,7 +622,11 @@ button {
 }
 
 .toolbarButton:focus-visible,
-.chooseButton:focus-visible {
+.chooseButton:focus-visible,
+.alignmentTargetButton:focus-visible,
+.alignmentDoneButton:focus-visible,
+.alignmentResetButton:focus-visible,
+.alignmentRange:focus-visible {
   outline: 3px solid rgb(0 122 255 / 45%);
   outline-offset: 2px;
 }
@@ -498,20 +664,53 @@ button {
 
 @media (max-width: 360px) {
   .toolbar {
-    gap: 4px;
+    gap: 3px;
     padding-right: 4px;
     padding-left: 4px;
   }
 
   .toolbarButton {
-    min-width: 40px;
-    height: 40px;
+    min-width: 38px;
+    height: 38px;
+  }
+
+  .toolbarButton svg {
+    width: 21px;
+    height: 21px;
   }
 
   .replaceButton {
-    min-width: 53px;
-    padding-right: 5px;
-    padding-left: 5px;
-    font-size: 0.64rem;
+    min-width: 48px;
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 0.6rem;
+  }
+
+  .replaceButton svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .alignmentPanel {
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .alignmentControlRow {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .alignmentTargetButton {
+    min-width: 74px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .alignmentDoneButton,
+  .alignmentResetButton {
+    padding-right: 12px;
+    padding-left: 12px;
   }
 }

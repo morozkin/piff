@@ -130,6 +130,9 @@ Make sure the repository's GitHub Pages settings are configured to use **GitHub 
 - Side-by-side mode automatically switches between vertical and horizontal layout based on the comparison container dimensions.
 - Slider mode supports horizontal and vertical reveal directions.
 - In slider mode, the `After` image sits underneath and sliding reveals the `Before` image on top.
+- The Align button opens a temporary onion-skin editor for non-destructive per-photo framing.
+- In alignment editing, choose `Before` or `After`, drag the viewport to pan, use the zoom slider, adjust overlay opacity, reset the active photo, then tap Done.
+- Alignment is applied to both side-by-side and slider comparison rendering.
 - Drag anywhere on the slider comparison area to move the divider.
 - Double-tap the slider area to return to 50%.
 - Keyboard controls work when the slider area is focused:
@@ -138,6 +141,12 @@ Make sure the repository's GitHub Pages settings are configured to use **GitHub 
   - Home: 0%
   - End: 100%
   - Space / Enter: reset to 50%
+- Keyboard controls work when the alignment viewport is focused:
+  - Arrow keys: nudge pan
+  - Shift + Arrow: larger pan nudge
+  - `+` / `=`: zoom in
+  - `-`: zoom out
+  - `0`: reset active photo alignment
 
 ## Persistence/privacy
 
@@ -150,3 +159,5 @@ Make sure the repository's GitHub Pages settings are configured to use **GitHub 
 - Not stored:
   - photos
   - slider position
+  - alignment/framing adjustments
+  - alignment overlay opacity

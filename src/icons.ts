@@ -27,6 +27,13 @@ export const icons = {
       <path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
     </svg>
   `,
+  align: `
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M9 12h6M12 9v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  `,
   reset: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M7.2 7.6A7 7 0 1 1 6 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
